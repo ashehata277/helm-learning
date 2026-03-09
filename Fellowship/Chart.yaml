@@ -1,0 +1,6 @@
+apiVersion: v2
+name: fellowship
+description: Fellowship Kubernetes chart with external portal, angular app, aspnet API, and SQL Server
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

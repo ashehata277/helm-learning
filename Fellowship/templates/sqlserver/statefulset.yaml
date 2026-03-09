@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-sqlserver
+  labels:
+    app: sqlserver
+spec:
+  serviceName: {{ .Release.Name }}-sqlserver
+  replicas: {{ .Values.sqlserver.replicaCount }}
+  selector:
+    matchLabels:
+      app: sqlserver
+  template:
+    metadata:
+      labels:
+        app: sqlserver
+    spec:
+      containers:
+        - name: sqlserver
+          image: "{{ .Values.sqlserver.image.repository }}:{{ .Values.sqlserver.image.tag }}"
+          imagePullPolicy: {{ .Values.sqlserver.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.sqlserver.service.port }}
+              name: sql
+          env:
+            - name: ACCEPT_EULA
+              value: "Y"
+            - name: MSSQL_SA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Release.Name }}-sql-secret
+                  key: SA_PASSWORD
+          volumeMounts:
+            - name: sql-data
+              mountPath: /var/opt/mssql
+  volumeClaimTemplates:
+    - metadata:
+        name: sql-data
+      spec:
+        accessModes:
+          - {{ .Values.sqlserver.storage.accessMode | quote }}
+        resources:
+          requests:
+            storage: {{ .Values.sqlserver.storage.size }}
+        {{- if .Values.sqlserver.storage.storageClassName }}
+        storageClassName: {{ .Values.sqlserver.storage.storageClassName | quote }}
+        {{- end }}

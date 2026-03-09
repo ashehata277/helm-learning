@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-angular
+  labels:
+    app: angular
+spec:
+  replicas: {{ .Values.angular.replicaCount }}
+  selector:
+    matchLabels:
+      app: angular
+  template:
+    metadata:
+      labels:
+        app: angular
+    spec:
+      containers:
+        - name: angular
+          image: "{{ .Values.angular.image.repository }}:{{ .Values.angular.image.tag }}"
+          imagePullPolicy: {{ .Values.angular.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.angular.containerPort }}
+          volumeMounts:
+            - name: appconfig
+              mountPath: /usr/share/nginx/html/assets/appconfig.json
+              subPath: appconfig.json
+              readOnly: true
+      volumes:
+        - name: appconfig
+          configMap:
+            name: {{ .Release.Name }}-angular-appconfig
+            items:
+              - key: appconfig.json
+                path: appconfig.json

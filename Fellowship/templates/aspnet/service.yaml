@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-aspnet
+  labels:
+    app: aspnet
+spec:
+  type: {{ .Values.aspnet.service.type }}
+  selector:
+    app: aspnet
+  ports:
+    - port: {{ .Values.aspnet.service.port }}
+      targetPort: {{ .Values.aspnet.containerPort }}
+      protocol: TCP
+      name: http

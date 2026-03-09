@@ -1,0 +1,41 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-ingress
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.ingress.hosts.externalPortal }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}-external-portal
+                port:
+                  number: {{ .Values.externalPortal.service.port }}
+    - host: {{ .Values.ingress.hosts.angular }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}-angular
+                port:
+                  number: {{ .Values.angular.service.port }}
+    - host: {{ .Values.ingress.hosts.aspnet }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}-aspnet
+                port:
+                  number: {{ .Values.aspnet.service.port }}
+{{- end }}

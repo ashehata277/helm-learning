@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-aspnet
+  labels:
+    app: aspnet
+spec:
+  replicas: {{ .Values.aspnet.replicaCount }}
+  selector:
+    matchLabels:
+      app: aspnet
+  template:
+    metadata:
+      labels:
+        app: aspnet
+    spec:
+      containers:
+        - name: aspnet
+          image: "{{ .Values.aspnet.image.repository }}:{{ .Values.aspnet.image.tag }}"
+          imagePullPolicy: {{ .Values.aspnet.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.aspnet.containerPort }}
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:{{ .Values.aspnet.containerPort }}"
+            - name: DB_HOST
+              value: "{{ .Release.Name }}-sqlserver"
+            - name: DB_PORT
+              value: "{{ .Values.sqlserver.service.port }}"
+            - name: DB_NAME
+              value: "{{ .Values.aspnet.database.name }}"
+            - name: DB_USER
+              value: "{{ .Values.aspnet.database.user }}"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Release.Name }}-sql-secret
+                  key: SA_PASSWORD
+            - name: ConnectionStrings__Default
+              value: "Server={{ .Release.Name }}-sqlserver,{{ .Values.sqlserver.service.port }};Database={{ .Values.aspnet.database.name }};User Id={{ .Values.aspnet.database.user }};Password=$(DB_PASSWORD);TrustServerCertificate=True;"

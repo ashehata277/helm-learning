@@ -1,0 +1,64 @@
+externalPortal:
+  replicaCount: 1
+  image:
+    repository: ashehata277/kkesh-external-portal
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  containerPort: 80
+  service:
+    type: ClusterIP
+    port: 80
+  appConfig:
+    remoteServiceBaseUrl: "http://api.local"
+    appBaseUrl: "http://external-portal.local"
+
+angular:
+  replicaCount: 1
+  image:
+    repository: ashehata277/kkesh-angular
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  containerPort: 80
+  service:
+    type: ClusterIP
+    port: 80
+  appConfig:
+    remoteServiceBaseUrl: "http://api.local"
+    appBaseUrl: "http://angular.local"
+
+aspnet:
+  replicaCount: 1
+  image:
+    repository: ashehata277/core-platform-api
+    tag: "1.0.1"
+    pullPolicy: IfNotPresent
+  containerPort: 8080
+  service:
+    type: ClusterIP
+    port: 80
+  database:
+    name: AppDb
+    user: sa
+
+sqlserver:
+  replicaCount: 1
+  image:
+    repository: mcr.microsoft.com/mssql/server
+    tag: "2022-latest"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 1433
+  saPassword: "YourStrong!Passw0rd"
+  storage:
+    size: 1Gi
+    accessMode: ReadWriteOnce
+    storageClassName: ""
+
+ingress:
+  className: nginx
+  enabled: true
+  hosts:
+    externalPortal: external-portal.local
+    angular: angular.local
+    aspnet: api.local

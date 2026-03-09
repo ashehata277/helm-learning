@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-angular
+  labels:
+    app: angular
+spec:
+  type: {{ .Values.angular.service.type }}
+  selector:
+    app: angular
+  ports:
+    - port: {{ .Values.angular.service.port }}
+      targetPort: {{ .Values.angular.containerPort }}
+      protocol: TCP
+      name: http
